@@ -497,136 +497,142 @@ function renderWorkout() {
   const dateHeading = isToday ? '今日のセット' : `${workoutDate.slice(5)} のセット`;
 
   viewWorkout.innerHTML = `
-    <!-- 日付セレクター（前日・別日の記録に対応） -->
-    <div class="date-bar ${isToday ? '' : 'past-mode'}">
-      <button id="date-prev-btn" class="date-nav-btn">← 前日</button>
-      <div class="date-center">
-        <input id="workout-date-input" class="date-input" type="date" value="${workoutDate}" />
-        ${isToday ? '' : `<button id="date-today-btn" class="today-jump-btn">今日</button>`}
-      </div>
-      <button id="date-next-btn" class="date-nav-btn">翌日 →</button>
-    </div>
-
-    <div class="exercise-strip">
-      ${state.exercises
-        .map(
-          (item) => `
-          <button class="ex-pill ${item.id === ex.id ? 'active' : ''}" data-select-ex="${item.id}">
-            <span>${item.name}</span>
-            <small>${item.defaultWeight}kg・${item.bodyPart}</small>
-          </button>
-        `
-        )
-        .join('')}
-      <button class="ex-pill add-btn" id="open-add-ex-btn">＋</button>
-    </div>
-
-    <div class="prev-banner">
-      <span class="muted">前回 (${prevSession ? prevSession.date.slice(5) : '-'})</span>
-      <span class="prev-reps">${prevSummary}</span>
-    </div>
-
-    <div class="card">
-      <div class="card-title-row">
-        <span class="card-label">重量（前回値を固定・必要時のみ調整）</span>
-        <span class="tone-badge tone-${analysis.advice.tone}">${analysis.advice.tag}</span>
-      </div>
-
-      <div class="weight-bar">
-        <button class="step-btn" data-weight-delta="${-ex.weightStep}">-${ex.weightStep}</button>
-        <div class="weight-center">
-          <span class="weight-caption">${ex.name}</span>
-          <span class="weight-num">${ex.defaultWeight}</span><span class="weight-unit">kg</span>
+    <div class="fold-split">
+      <div class="fold-col-left">
+        <!-- 日付セレクター（前日・別日の記録に対応） -->
+        <div class="date-bar ${isToday ? '' : 'past-mode'}">
+          <button id="date-prev-btn" class="date-nav-btn">← 前日</button>
+          <div class="date-center">
+            <input id="workout-date-input" class="date-input" type="date" value="${workoutDate}" />
+            ${isToday ? '' : `<button id="date-today-btn" class="today-jump-btn">今日</button>`}
+          </div>
+          <button id="date-next-btn" class="date-nav-btn">翌日 →</button>
         </div>
-        <button class="step-btn" data-weight-delta="${ex.weightStep}">+${ex.weightStep}</button>
-      </div>
 
-      <div class="reps-header">
-        <span class="card-label">回数を選んで「保存」で確定</span>
-        <span class="reps-hint">目標 ${ex.targetReps}回 × ${ex.targetSets}セット</span>
-      </div>
-
-      <div class="reps-grid">
-        ${quickReps
-          .map((r) => {
-            const isSelected = activeReps === r;
-            const isTarget = !isSelected && r === ex.targetReps;
-            return `
-              <button class="rep-btn ${isSelected ? 'selected' : ''} ${isTarget ? 'target' : ''}" data-select-rep="${r}">
-                <span>${r}</span>
-                <span class="sub">${r === ex.targetReps ? '目標' : '回'}</span>
+        <div class="exercise-strip">
+          ${state.exercises
+            .map(
+              (item) => `
+              <button class="ex-pill ${item.id === ex.id ? 'active' : ''}" data-select-ex="${item.id}">
+                <span>${item.name}</span>
+                <small>${item.defaultWeight}kg・${item.bodyPart}</small>
               </button>
-            `;
-          })
-          .join('')}
-      </div>
-
-      <div class="custom-rep-row">
-        <input id="custom-rep-input" class="custom-rep-input" type="number" min="1" max="100" value="${customRepDraft}" placeholder="9回以上はこちらに入力 (例: 10)" />
-      </div>
-
-      <div class="save-set-box">
-        <div class="save-preview-row">
-          <span>${activeReps ? `選択中: ${ex.defaultWeight}kg × ${activeReps}回` : '回数を選択してください'}</span>
-          <span>${preview1RM ? `換算MAX: <strong style="color:#cbd5e1; font-size:13px;">${preview1RM}kg</strong>` : ''}</span>
+            `
+            )
+            .join('')}
+          <button class="ex-pill add-btn" id="open-add-ex-btn">＋</button>
         </div>
-        <button id="save-set-btn" class="save-set-btn" ${activeReps ? '' : 'disabled'}>
-          ${activeReps ? `${isToday ? '' : `[${workoutDate.slice(5)}] `}${ex.defaultWeight}kg × ${activeReps}回 を保存` : '回数を選んで保存'}
-        </button>
-      </div>
-    </div>
 
-    <div class="card">
-      <div class="card-title-row">
-        <span class="card-label">${dateHeading} (${targetDateSets.length} / ${ex.targetSets}セット)</span>
-        <span class="card-label">${dayTotalReps}回 ・ ${dayVol.toLocaleString()}kg</span>
+        <div class="prev-banner">
+          <span class="muted">前回 (${prevSession ? prevSession.date.slice(5) : '-'})</span>
+          <span class="prev-reps">${prevSummary}</span>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <span class="card-label">重量（前回値を固定・必要時のみ調整）</span>
+            <span class="tone-badge tone-${analysis.advice.tone}">${analysis.advice.tag}</span>
+          </div>
+
+          <div class="weight-bar">
+            <button class="step-btn" data-weight-delta="${-ex.weightStep}">-${ex.weightStep}</button>
+            <div class="weight-center">
+              <span class="weight-caption">${ex.name}</span>
+              <span class="weight-num">${ex.defaultWeight}</span><span class="weight-unit">kg</span>
+            </div>
+            <button class="step-btn" data-weight-delta="${ex.weightStep}">+${ex.weightStep}</button>
+          </div>
+
+          <div class="reps-header">
+            <span class="card-label">回数を選んで「保存」で確定</span>
+            <span class="reps-hint">目標 ${ex.targetReps}回 × ${ex.targetSets}セット</span>
+          </div>
+
+          <div class="reps-grid">
+            ${quickReps
+              .map((r) => {
+                const isSelected = activeReps === r;
+                const isTarget = !isSelected && r === ex.targetReps;
+                return `
+                  <button class="rep-btn ${isSelected ? 'selected' : ''} ${isTarget ? 'target' : ''}" data-select-rep="${r}">
+                    <span>${r}</span>
+                    <span class="sub">${r === ex.targetReps ? '目標' : '回'}</span>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+
+          <div class="custom-rep-row">
+            <input id="custom-rep-input" class="custom-rep-input" type="number" min="1" max="100" value="${customRepDraft}" placeholder="9回以上はこちらに入力 (例: 10)" />
+          </div>
+
+          <div class="save-set-box">
+            <div class="save-preview-row">
+              <span>${activeReps ? `選択中: ${ex.defaultWeight}kg × ${activeReps}回` : '回数を選択してください'}</span>
+              <span>${preview1RM ? `換算MAX: <strong style="color:#cbd5e1; font-size:13px;">${preview1RM}kg</strong>` : ''}</span>
+            </div>
+            <button id="save-set-btn" class="save-set-btn" ${activeReps ? '' : 'disabled'}>
+              ${activeReps ? `${isToday ? '' : `[${workoutDate.slice(5)}] `}${ex.defaultWeight}kg × ${activeReps}回 を保存` : '回数を選んで保存'}
+            </button>
+          </div>
+        </div>
       </div>
 
-      ${
-        targetDateSets.length === 0
-          ? `<div class="empty-hint">回数を選んで「保存」を押すと記録されます</div>`
-          : `
-            ${buildSetTowersHtml(targetDateSets, ex)}
-            <div class="set-list">
-              ${targetDateSets
-                .map((s, idx) => {
-                  if (editingLogId === s.id) {
-                    return `
-                      <div class="set-edit-row">
-                        <div class="set-edit-inputs">
-                          <span class="set-num">${idx + 1}</span>
-                          <input id="edit-weight-input" class="set-edit-input" type="number" step="0.5" value="${s.weight}" />
-                          <span>kg ×</span>
-                          <input id="edit-reps-input" class="set-edit-input reps" type="number" min="1" max="100" value="${s.reps}" />
-                          <span>回</span>
+      <div class="fold-col-right">
+        <div class="card">
+          <div class="card-title-row">
+            <span class="card-label">${dateHeading} (${targetDateSets.length} / ${ex.targetSets}セット)</span>
+            <span class="card-label">${dayTotalReps}回 ・ ${dayVol.toLocaleString()}kg</span>
+          </div>
+
+          ${
+            targetDateSets.length === 0
+              ? `<div class="empty-hint">回数を選んで「保存」を押すと記録されます</div>`
+              : `
+                ${buildSetTowersHtml(targetDateSets, ex)}
+                <div class="set-list">
+                  ${targetDateSets
+                    .map((s, idx) => {
+                      if (editingLogId === s.id) {
+                        return `
+                          <div class="set-edit-row">
+                            <div class="set-edit-inputs">
+                              <span class="set-num">${idx + 1}</span>
+                              <input id="edit-weight-input" class="set-edit-input" type="number" step="0.5" value="${s.weight}" />
+                              <span>kg ×</span>
+                              <input id="edit-reps-input" class="set-edit-input reps" type="number" min="1" max="100" value="${s.reps}" />
+                              <span>回</span>
+                            </div>
+                            <div class="set-edit-actions">
+                              <button class="mini-save-btn" data-save-edit="${s.id}">更新</button>
+                              <button class="mini-cancel-btn" data-cancel-edit="1">戻す</button>
+                            </div>
+                          </div>
+                        `;
+                      }
+                      return `
+                        <div class="set-row">
+                          <div class="set-row-left">
+                            <span class="set-num">${idx + 1}</span>
+                            <div class="set-detail">${s.weight}kg × ${s.reps}回</div>
+                          </div>
+                          <div class="set-row-right">
+                            <div class="set-1rm-badge">
+                              <span class="set-1rm-label">換算MAX</span>
+                              <span class="set-1rm-val">${calc1RM(s.weight, s.reps)}kg</span>
+                            </div>
+                            <button class="edit-set-btn" data-edit-log="${s.id}" title="重量・回数を修正">✎</button>
+                            <button class="delete-set-btn" data-del-log="${s.id}" title="削除">✕</button>
+                          </div>
                         </div>
-                        <div class="set-edit-actions">
-                          <button class="mini-save-btn" data-save-edit="${s.id}">更新</button>
-                          <button class="mini-cancel-btn" data-cancel-edit="1">戻す</button>
-                        </div>
-                      </div>
-                    `;
-                  }
-                  return `
-                    <div class="set-row">
-                      <div class="set-row-left">
-                        <span class="set-num">${idx + 1}</span>
-                        <div class="set-detail">${s.weight}kg × ${s.reps}回</div>
-                      </div>
-                      <div class="set-row-right">
-                        <div class="set-1rm-badge">
-                          <span class="set-1rm-label">換算MAX</span>
-                          <span class="set-1rm-val">${calc1RM(s.weight, s.reps)}kg</span>
-                        </div>
-                        <button class="edit-set-btn" data-edit-log="${s.id}" title="重量・回数を修正">✎</button>
-                        <button class="delete-set-btn" data-del-log="${s.id}" title="削除">✕</button>
-                      </div>
-                    </div>
-                  `;
-                })
-                .join('')}
-            </div>`
-      }
+                      `;
+                    })
+                    .join('')}
+                </div>`
+          }
+        </div>
+      </div>
     </div>
   `;
 
@@ -998,47 +1004,53 @@ function renderCalendar() {
     const monthLabel = `${calYear}年${calMonth + 1}月`;
 
     viewCalendar.innerHTML = `
-      <div class="card">
-        ${filterBarHtml}
+      <div class="fold-split cal-split">
+        <div class="fold-col-left">
+          <div class="card">
+            ${filterBarHtml}
 
-        <div class="cal-header">
-          <button id="cal-prev-btn" class="cal-nav-btn">←</button>
-          <div style="text-align:center;">
-            <div class="cal-month-title">${monthLabel}${filteredEx ? `・${filteredEx.name}` : ''}</div>
-            <div class="card-label" style="margin-top:2px;">
-              ${m.activeDayCount}日 ・ 総負荷 ${m.monthTotalVolume.toLocaleString()}kg${m.monthBest1RM ? ` ・ 月間換算MAX ${m.monthBest1RM}kg` : ''}
+            <div class="cal-header">
+              <button id="cal-prev-btn" class="cal-nav-btn">←</button>
+              <div style="text-align:center;">
+                <div class="cal-month-title">${monthLabel}${filteredEx ? `・${filteredEx.name}` : ''}</div>
+                <div class="card-label" style="margin-top:2px;">
+                  ${m.activeDayCount}日 ・ 総負荷 ${m.monthTotalVolume.toLocaleString()}kg${m.monthBest1RM ? ` ・ 月間換算MAX ${m.monthBest1RM}kg` : ''}
+                </div>
+              </div>
+              <button id="cal-next-btn" class="cal-nav-btn">→</button>
+            </div>
+
+            <div class="cal-weekdays">
+              <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
+            </div>
+
+            <div class="cal-grid">
+              ${m.cellsHtml}
+            </div>
+
+            ${legendHtml}
+
+            <div class="month-summary-grid">
+              ${state.exercises
+                .map((ex) => {
+                  const sum = m.monthExSummary.get(ex.id);
+                  return `
+                    <div class="month-ex-box" style="border-left-color:${ex.color || '#38bdf8'}; cursor:pointer;" data-cal-filter="${ex.id}">
+                      <div class="month-ex-name">${ex.name}</div>
+                      <div class="month-ex-val" style="color:#e2e8f0;">${sum ? `MAX ${sum.best1RM}kg` : '-'}</div>
+                      <div class="month-ex-sub">${sum ? `${sum.days.size}日 / ${formatCompactVolume(sum.volume)}` : '未実施'}</div>
+                    </div>
+                  `;
+                })
+                .join('')}
             </div>
           </div>
-          <button id="cal-next-btn" class="cal-nav-btn">→</button>
         </div>
 
-        <div class="cal-weekdays">
-          <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
-        </div>
-
-        <div class="cal-grid">
-          ${m.cellsHtml}
-        </div>
-
-        ${legendHtml}
-
-        <div class="month-summary-grid">
-          ${state.exercises
-            .map((ex) => {
-              const sum = m.monthExSummary.get(ex.id);
-              return `
-                <div class="month-ex-box" style="border-left-color:${ex.color || '#38bdf8'}; cursor:pointer;" data-cal-filter="${ex.id}">
-                  <div class="month-ex-name">${ex.name}</div>
-                  <div class="month-ex-val" style="color:#e2e8f0;">${sum ? `MAX ${sum.best1RM}kg` : '-'}</div>
-                  <div class="month-ex-sub">${sum ? `${sum.days.size}日 / ${formatCompactVolume(sum.volume)}` : '未実施'}</div>
-                </div>
-              `;
-            })
-            .join('')}
+        <div class="fold-col-right fold-sticky">
+          ${buildSelectedDayDetailCardHtml(filteredEx)}
         </div>
       </div>
-
-      ${buildSelectedDayDetailCardHtml(filteredEx)}
     `;
   } else {
     // 縦スクロールモード（今月から過去へ連続表示）
@@ -1067,22 +1079,31 @@ function renderCalendar() {
             <div class="cal-grid">
               ${grid.cellsHtml}
             </div>
-            ${showInlineDetail ? buildSelectedDayDetailCardHtml(filteredEx) : ''}
+            <div class="mobile-only-inline">
+              ${showInlineDetail ? buildSelectedDayDetailCardHtml(filteredEx) : ''}
+            </div>
           </div>
         `;
       })
       .join('');
 
     viewCalendar.innerHTML = `
-      <div class="card">
-        ${filterBarHtml}
-        ${legendHtml}
-        <div style="margin-top:12px;">
-          ${monthsHtml}
+      <div class="fold-split cal-split">
+        <div class="fold-col-left">
+          <div class="card">
+            ${filterBarHtml}
+            ${legendHtml}
+            <div style="margin-top:12px;">
+              ${monthsHtml}
+            </div>
+            <button id="cal-load-more-btn" class="secondary-btn" style="width:100%; margin-top:14px;">
+              さらに前の月を表示（現在 ${calScrollMonthsCount}ヶ月分）
+            </button>
+          </div>
         </div>
-        <button id="cal-load-more-btn" class="secondary-btn" style="width:100%; margin-top:14px;">
-          さらに前の月を表示（現在 ${calScrollMonthsCount}ヶ月分）
-        </button>
+        <div class="fold-col-right fold-sticky fold-only-side">
+          ${buildSelectedDayDetailCardHtml(filteredEx)}
+        </div>
       </div>
     `;
   }
@@ -1178,137 +1199,145 @@ function renderCoach() {
   const metricMeta = getMetricMeta(analyticsMetric);
 
   viewCoach.innerHTML = `
-    <div class="card">
-      <div class="card-title-row">
-        <span class="card-label">種目別の推移・最大重量（単体分析）</span>
+    <div class="fold-split">
+      <div class="fold-col-left">
+        <div class="card">
+          <div class="card-title-row">
+            <span class="card-label">種目別の推移・最大重量（単体分析）</span>
+          </div>
+
+          <div class="pres-chart-tabs">
+            ${state.exercises
+              .map(
+                (e) => `
+                <button class="chart-tab ${e.id === analyticsExerciseId ? 'active' : ''}" data-ana-ex="${e.id}">
+                  ${e.name}
+                </button>
+              `
+              )
+              .join('')}
+          </div>
+
+          ${
+            targetAnalysis?.hasData
+              ? `
+                <div class="kpi-grid">
+                  <div class="kpi-card">
+                    <div class="kpi-val">${targetAnalysis.bestWeight}kg</div>
+                    <div class="kpi-sub">実測 最大重量</div>
+                  </div>
+                  <div class="kpi-card highlight">
+                    <div class="kpi-val" style="color:#e2e8f0;">${targetAnalysis.best1RM}kg</div>
+                    <div class="kpi-sub">換算MAX (1RM)</div>
+                  </div>
+                  <div class="kpi-card">
+                    <div class="kpi-val">${Math.round(targetAnalysis.bestVolume).toLocaleString()}kg</div>
+                    <div class="kpi-sub">1日最高 総重量</div>
+                  </div>
+                </div>
+
+                <div class="metric-tabs">
+                  <button class="metric-tab ${analyticsMetric === '1rm' ? 'active' : ''}" data-ana-metric="1rm">換算MAX (1RM)</button>
+                  <button class="metric-tab ${analyticsMetric === 'weight' ? 'active' : ''}" data-ana-metric="weight">持ち上げた重量</button>
+                  <button class="metric-tab ${analyticsMetric === 'volume' ? 'active' : ''}" data-ana-metric="volume">総重量の推移</button>
+                </div>
+
+                <div style="background:var(--surface-2); border-radius:14px; padding:12px 10px 6px;">
+                  <div class="card-title-row" style="margin-bottom:4px; padding:0 4px;">
+                    <span class="card-label">${targetEx.name}：${metricMeta.label}</span>
+                  </div>
+                  ${buildLineChartSVG(targetAnalysis.sessions, analyticsMetric, targetEx.color || '#38bdf8')}
+                </div>
+
+                <div class="formula-note">
+                  ${
+                    best1RMSet
+                      ? `※ 換算MAXベスト：<strong>${best1RMSet.weight}kg × ${best1RMSet.reps}回 → 推定 ${best1RMSet.oneRM}kg</strong>（O'Conner式：重量 × (1 + 回数÷40) で自動算出）`
+                      : ''
+                  }
+                </div>
+              `
+              : `<div class="empty-hint">この種目の記録をつけると、最大重量・換算1RM・総重量の推移グラフが表示されます。</div>`
+          }
+        </div>
       </div>
 
-      <div class="pres-chart-tabs">
-        ${state.exercises
-          .map(
-            (e) => `
-            <button class="chart-tab ${e.id === analyticsExerciseId ? 'active' : ''}" data-ana-ex="${e.id}">
-              ${e.name}
-            </button>
-          `
-          )
-          .join('')}
+      <div class="fold-col-right">
+        <div class="grade-hero">
+          <div class="grade-top">
+            <div class="grade-badge">${report.grade}</div>
+            <div>
+              <p class="grade-headline">${report.headline}</p>
+              <p class="grade-sub">直近30日間の専属トレーナー総評</p>
+            </div>
+          </div>
+
+          <p class="grade-summary">${report.summary}</p>
+
+          <div class="stats-3">
+            <div class="stat-box">
+              <div class="stat-val">${(report.totalVolume / 1000).toFixed(1)}t</div>
+              <div class="stat-lbl">総挙上重量</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val">${report.activeDays}日</div>
+              <div class="stat-lbl">トレ日数 (週${report.freqPerWeek})</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val">${report.totalSets}</div>
+              <div class="stat-lbl">合計セット数</div>
+            </div>
+          </div>
+
+          <button id="coach-open-pres" class="primary-btn full">▶ 成長プレゼンを見る</button>
+        </div>
+
+        ${
+          report.balanceAdvice
+            ? `<div class="advice-card">
+                <div class="advice-header">
+                  <span class="advice-ex-name">⚖️ 部位バランス診断</span>
+                  <span class="tone-badge tone-good">コンディショニング</span>
+                </div>
+                <p class="advice-body">${report.balanceAdvice}</p>
+              </div>`
+            : ''
+        }
       </div>
-
-      ${
-        targetAnalysis?.hasData
-          ? `
-            <div class="kpi-grid">
-              <div class="kpi-card">
-                <div class="kpi-val">${targetAnalysis.bestWeight}kg</div>
-                <div class="kpi-sub">実測 最大重量</div>
-              </div>
-              <div class="kpi-card highlight">
-                <div class="kpi-val" style="color:#e2e8f0;">${targetAnalysis.best1RM}kg</div>
-                <div class="kpi-sub">換算MAX (1RM)</div>
-              </div>
-              <div class="kpi-card">
-                <div class="kpi-val">${Math.round(targetAnalysis.bestVolume).toLocaleString()}kg</div>
-                <div class="kpi-sub">1日最高 総重量</div>
-              </div>
-            </div>
-
-            <div class="metric-tabs">
-              <button class="metric-tab ${analyticsMetric === '1rm' ? 'active' : ''}" data-ana-metric="1rm">換算MAX (1RM)</button>
-              <button class="metric-tab ${analyticsMetric === 'weight' ? 'active' : ''}" data-ana-metric="weight">持ち上げた重量</button>
-              <button class="metric-tab ${analyticsMetric === 'volume' ? 'active' : ''}" data-ana-metric="volume">総重量の推移</button>
-            </div>
-
-            <div style="background:var(--surface-2); border-radius:14px; padding:12px 10px 6px;">
-              <div class="card-title-row" style="margin-bottom:4px; padding:0 4px;">
-                <span class="card-label">${targetEx.name}：${metricMeta.label}</span>
-              </div>
-              ${buildLineChartSVG(targetAnalysis.sessions, analyticsMetric, targetEx.color || '#38bdf8')}
-            </div>
-
-            <div class="formula-note">
-              ${
-                best1RMSet
-                  ? `※ 換算MAXベスト：<strong>${best1RMSet.weight}kg × ${best1RMSet.reps}回 → 推定 ${best1RMSet.oneRM}kg</strong>（O'Conner式：重量 × (1 + 回数÷40) で自動算出）`
-                  : ''
-              }
-            </div>
-          `
-          : `<div class="empty-hint">この種目の記録をつけると、最大重量・換算1RM・総重量の推移グラフが表示されます。</div>`
-      }
     </div>
-
-    <div class="grade-hero">
-      <div class="grade-top">
-        <div class="grade-badge">${report.grade}</div>
-        <div>
-          <p class="grade-headline">${report.headline}</p>
-          <p class="grade-sub">直近30日間の専属トレーナー総評</p>
-        </div>
-      </div>
-
-      <p class="grade-summary">${report.summary}</p>
-
-      <div class="stats-3">
-        <div class="stat-box">
-          <div class="stat-val">${(report.totalVolume / 1000).toFixed(1)}t</div>
-          <div class="stat-lbl">総挙上重量</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val">${report.activeDays}日</div>
-          <div class="stat-lbl">トレ日数 (週${report.freqPerWeek})</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val">${report.totalSets}</div>
-          <div class="stat-lbl">合計セット数</div>
-        </div>
-      </div>
-
-      <button id="coach-open-pres" class="primary-btn full">▶ 成長プレゼンを見る</button>
-    </div>
-
-    ${
-      report.balanceAdvice
-        ? `<div class="advice-card">
-            <div class="advice-header">
-              <span class="advice-ex-name">⚖️ 部位バランス診断</span>
-              <span class="tone-badge tone-good">コンディショニング</span>
-            </div>
-            <p class="advice-body">${report.balanceAdvice}</p>
-          </div>`
-        : ''
-    }
 
     <div class="card-title-row" style="margin: 14px 2px 8px;">
       <span class="card-label">種目別アドバイス＆次の目標</span>
     </div>
 
-    ${report.exerciseAnalyses
-      .map((a) => {
-        const latestStr = a.hasData
-          ? `${a.latest.maxWeight}kg × ${a.latest.sets.map((s) => s.reps).join(',')}`
-          : '未記録';
-        return `
-          <div class="advice-card">
-            <div class="advice-header">
-              <span class="advice-ex-name">${a.exercise.name}</span>
-              <span class="tone-badge tone-${a.advice.tone}">${a.advice.tag}</span>
+    <div class="fold-advice-grid">
+      ${report.exerciseAnalyses
+        .map((a) => {
+          const latestStr = a.hasData
+            ? `${a.latest.maxWeight}kg × ${a.latest.sets.map((s) => s.reps).join(',')}`
+            : '未記録';
+          return `
+            <div class="advice-card">
+              <div class="advice-header">
+                <span class="advice-ex-name">${a.exercise.name}</span>
+                <span class="tone-badge tone-${a.advice.tone}">${a.advice.tag}</span>
+              </div>
+              <div class="advice-title">${a.advice.title}</div>
+              <p class="advice-body">${a.advice.body}</p>
+              ${
+                a.hasData
+                  ? `<div class="advice-metrics">
+                      <span>最新: <strong>${latestStr}</strong></span>
+                      <span>換算MAX: <strong>${a.best1RM}kg</strong></span>
+                      <span>伸び: <strong>${a.rmGain >= 0 ? '+' : ''}${a.rmGain}kg</strong></span>
+                    </div>`
+                  : ''
+              }
             </div>
-            <div class="advice-title">${a.advice.title}</div>
-            <p class="advice-body">${a.advice.body}</p>
-            ${
-              a.hasData
-                ? `<div class="advice-metrics">
-                    <span>最新: <strong>${latestStr}</strong></span>
-                    <span>換算MAX: <strong>${a.best1RM}kg</strong></span>
-                    <span>伸び: <strong>${a.rmGain >= 0 ? '+' : ''}${a.rmGain}kg</strong></span>
-                  </div>`
-                : ''
-            }
-          </div>
-        `;
-      })
-      .join('')}
+          `;
+        })
+        .join('')}
+    </div>
   `;
 
   viewCoach.querySelectorAll('[data-ana-ex]').forEach((btn) => {
@@ -1345,100 +1374,106 @@ function renderSettings() {
       : ALARM_SOUNDS.filter((s) => s.cat === selectedSoundCat);
 
   viewSettings.innerHTML = `
-    <div class="card">
-      <div class="card-title-row">
-        <span class="card-label">🎵 癒し×やる気メロディー（再タップで停止）</span>
-        <span class="card-label">現在：${currentSoundObj?.name || currentSound}</span>
+    <div class="fold-split">
+      <div class="fold-col-left">
+        <div class="card">
+          <div class="card-title-row">
+            <span class="card-label">🎵 癒し×やる気メロディー（再タップで停止）</span>
+            <span class="card-label">現在：${currentSoundObj?.name || currentSound}</span>
+          </div>
+
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+            <span class="card-label">鳴らす長さ</span>
+          </div>
+          <div class="metric-tabs" style="grid-template-columns: repeat(4, 1fr); margin-bottom:12px;">
+            ${ALARM_DURATIONS.map(
+              (d) => `
+                <button class="metric-tab ${currentDuration === d.sec ? 'active' : ''}" data-alarm-dur="${d.sec}">
+                  ${d.label}
+                </button>
+              `
+            ).join('')}
+          </div>
+
+          <div class="pres-chart-tabs" style="margin-bottom:10px;">
+            ${SOUND_CATEGORIES.map(
+              (c) => `
+                <button class="chart-tab ${selectedSoundCat === c.id ? 'active' : ''}" data-sound-cat="${c.id}">
+                  ${c.label}
+                </button>
+              `
+            ).join('')}
+          </div>
+
+          <div class="sound-grid">
+            ${visibleSounds
+              .map((s) => {
+                const isSelected = s.id === currentSound;
+                const isPlaying = s.id === playingId;
+                return `
+                  <button class="sound-option ${isSelected ? 'active' : ''}" data-sound-id="${s.id}">
+                    <span class="sound-option-title">${isPlaying ? '■ ' : isSelected ? '● ' : ''}${s.name}</span>
+                    <span class="sound-option-sub">${isPlaying ? '再生中（もう一度押すと停止）' : s.sub}</span>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+        </div>
       </div>
 
-      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
-        <span class="card-label">鳴らす長さ</span>
-      </div>
-      <div class="metric-tabs" style="grid-template-columns: repeat(4, 1fr); margin-bottom:12px;">
-        ${ALARM_DURATIONS.map(
-          (d) => `
-            <button class="metric-tab ${currentDuration === d.sec ? 'active' : ''}" data-alarm-dur="${d.sec}">
-              ${d.label}
-            </button>
-          `
-        ).join('')}
-      </div>
+      <div class="fold-col-right">
+        <div class="card">
+          <div class="card-title-row">
+            <span class="card-label">データ管理・同期設定</span>
+            <span class="tone-badge tone-neutral">${state.isDemo ? 'デモモード' : '本番記録中'}</span>
+          </div>
+          <div class="settings-actions">
+            ${
+              state.isDemo
+                ? `<button id="start-fresh-btn" class="primary-btn full">デモ履歴を消して自分の記録を始める</button>`
+                : `<button id="load-demo-btn" class="secondary-btn">サンプル成長履歴を読み込んで試す</button>`
+            }
+            <button id="export-json-btn" class="secondary-btn">データをJSONでバックアップ保存</button>
+            <label class="secondary-btn" style="text-align:center; display:block;">
+              JSONバックアップを復元
+              <input id="import-json-input" type="file" accept="application/json" style="display:none;" />
+            </label>
+            <button id="clear-all-btn" class="secondary-btn danger">すべての記録をリセット</button>
+          </div>
+          <p class="advice-body" style="margin-top:10px; font-size:12px;">
+            ※ 上部の「同期」からログインすると、iPhone・Android・Mac で自動同期されます。
+          </p>
+        </div>
 
-      <div class="pres-chart-tabs" style="margin-bottom:10px;">
-        ${SOUND_CATEGORIES.map(
-          (c) => `
-            <button class="chart-tab ${selectedSoundCat === c.id ? 'active' : ''}" data-sound-cat="${c.id}">
-              ${c.label}
-            </button>
-          `
-        ).join('')}
-      </div>
+        <div class="card-title-row" style="margin: 14px 2px 8px;">
+          <span class="card-label">直近のトレーニング一覧</span>
+        </div>
 
-      <div class="sound-grid">
-        ${visibleSounds
-          .map((s) => {
-            const isSelected = s.id === currentSound;
-            const isPlaying = s.id === playingId;
-            return `
-              <button class="sound-option ${isSelected ? 'active' : ''}" data-sound-id="${s.id}">
-                <span class="sound-option-title">${isPlaying ? '■ ' : isSelected ? '● ' : ''}${s.name}</span>
-                <span class="sound-option-sub">${isPlaying ? '再生中（もう一度押すと停止）' : s.sub}</span>
-              </button>
-            `;
-          })
-          .join('')}
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title-row">
-        <span class="card-label">データ管理・同期設定</span>
-        <span class="tone-badge tone-neutral">${state.isDemo ? 'デモモード' : '本番記録中'}</span>
-      </div>
-      <div class="settings-actions">
         ${
-          state.isDemo
-            ? `<button id="start-fresh-btn" class="primary-btn full">デモ履歴を消して自分の記録を始める</button>`
-            : `<button id="load-demo-btn" class="secondary-btn">サンプル成長履歴を読み込んで試す</button>`
+          recentSessions.length === 0
+            ? `<div class="card"><div class="empty-hint">まだ履歴がありません</div></div>`
+            : recentSessions
+                .map((s) => {
+                  const ex = state.exercises.find((e) => e.id === s.exerciseId);
+                  return `
+                    <div class="history-session">
+                      <div class="history-head">
+                        <span class="history-ex">${ex ? ex.name : s.exerciseId}</span>
+                        <span class="history-date">${s.date} ・ 総負荷 ${Math.round(s.volume).toLocaleString()}kg</span>
+                      </div>
+                      <div class="history-chips">
+                        ${s.sets
+                          .map((set, i) => `<span class="history-chip">#${i + 1} ${set.weight}kg×${set.reps}</span>`)
+                          .join('')}
+                      </div>
+                    </div>
+                  `;
+                })
+                .join('')
         }
-        <button id="export-json-btn" class="secondary-btn">データをJSONでバックアップ保存</button>
-        <label class="secondary-btn" style="text-align:center; display:block;">
-          JSONバックアップを復元
-          <input id="import-json-input" type="file" accept="application/json" style="display:none;" />
-        </label>
-        <button id="clear-all-btn" class="secondary-btn danger">すべての記録をリセット</button>
       </div>
-      <p class="advice-body" style="margin-top:10px; font-size:12px;">
-        ※ Step 2 で Supabase / Firebase を接続すると、iPhone と Android で自動同期できるようになります。
-      </p>
     </div>
-
-    <div class="card-title-row" style="margin: 14px 2px 8px;">
-      <span class="card-label">直近のトレーニング一覧</span>
-    </div>
-
-    ${
-      recentSessions.length === 0
-        ? `<div class="card"><div class="empty-hint">まだ履歴がありません</div></div>`
-        : recentSessions
-            .map((s) => {
-              const ex = state.exercises.find((e) => e.id === s.exerciseId);
-              return `
-                <div class="history-session">
-                  <div class="history-head">
-                    <span class="history-ex">${ex ? ex.name : s.exerciseId}</span>
-                    <span class="history-date">${s.date} ・ 総負荷 ${Math.round(s.volume).toLocaleString()}kg</span>
-                  </div>
-                  <div class="history-chips">
-                    ${s.sets
-                      .map((set, i) => `<span class="history-chip">#${i + 1} ${set.weight}kg×${set.reps}</span>`)
-                      .join('')}
-                  </div>
-                </div>
-              `;
-            })
-            .join('')
-    }
   `;
 
   viewSettings.querySelectorAll('[data-alarm-dur]').forEach((btn) => {
