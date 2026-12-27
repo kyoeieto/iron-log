@@ -34,16 +34,56 @@
       </div>
     </header>
 
-    <!-- Rest Timer Floating Banner -->
+    <!-- Rest Timer Large Visual Panel -->
     <div id="rest-timer-bar" class="rest-timer-bar hidden">
-      <div class="timer-left">
-        <span class="timer-label">REST</span>
-        <span id="timer-display" class="timer-value">02:30</span>
+      <div class="timer-visual-row">
+        <div class="timer-ring-box" aria-hidden="true">
+          <svg class="timer-svg" viewBox="0 0 120 120">
+            <defs>
+              <clipPath id="timer-barbell-clip">
+                <rect id="timer-charge-rect" x="0" y="120" width="120" height="0" />
+              </clipPath>
+            </defs>
+            <!-- Background track ring -->
+            <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="8" />
+            <!-- Remaining time ring -->
+            <circle id="timer-ring-progress" cx="60" cy="60" r="52" fill="none" stroke="#38bdf8" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="0" transform="rotate(-90 60 60)" />
+            <!-- Barbell outline (dim) -->
+            <g fill="rgba(255,255,255,0.18)">
+              <rect x="24" y="47" width="8" height="26" rx="3" />
+              <rect x="34" y="38" width="10" height="44" rx="3" />
+              <rect x="44" y="55" width="32" height="10" rx="2" />
+              <rect x="76" y="38" width="10" height="44" rx="3" />
+              <rect x="88" y="47" width="8" height="26" rx="3" />
+            </g>
+            <!-- Barbell recovery fill (fills from bottom to top as rest completes) -->
+            <g id="timer-barbell-fill" fill="#38bdf8" clip-path="url(#timer-barbell-clip)">
+              <rect x="24" y="47" width="8" height="26" rx="3" />
+              <rect x="34" y="38" width="10" height="44" rx="3" />
+              <rect x="44" y="55" width="32" height="10" rx="2" />
+              <rect x="76" y="38" width="10" height="44" rx="3" />
+              <rect x="88" y="47" width="8" height="26" rx="3" />
+            </g>
+          </svg>
+          <span id="timer-recovery-pct" class="timer-recovery-pct">回復 0%</span>
+        </div>
+
+        <div class="timer-right-col">
+          <div class="timer-meta-row">
+            <span class="timer-label">REST TIMER</span>
+            <span id="timer-status-hint" class="timer-status-hint">回復中</span>
+          </div>
+          <div id="timer-display" class="timer-value">04:00</div>
+          <div class="timer-linear-track">
+            <div id="timer-linear-fill" class="timer-linear-fill" style="width:100%;"></div>
+          </div>
+        </div>
       </div>
+
       <div class="timer-actions">
-        <button class="timer-chip" data-timer-delta="-30">-30s</button>
-        <button class="timer-chip" data-timer-delta="30">+30s</button>
-        <button id="timer-stop-btn" class="timer-chip danger">完了</button>
+        <button class="timer-chip" data-timer-delta="-30">-30秒</button>
+        <button class="timer-chip" data-timer-delta="30">+30秒</button>
+        <button id="timer-stop-btn" class="timer-chip danger">完了 / 停止</button>
       </div>
     </div>
 

@@ -77,8 +77,11 @@ let calScrollMonthsCount = 3; // 縦スクロール表示の月数
 // Rest Timer State
 let timerInterval = null;
 let timerEndAt = 0;
+let timerTotalSeconds = 240;
 let timerRemaining = 0;
 let selectedSoundCat = 'all';
+
+const RING_CIRCUMFERENCE = 2 * Math.PI * 52; // 326.73
 
 function playTimerFinishBeep(
   soundId = state.settings?.alarmSound || 'morning-breeze',
@@ -99,6 +102,12 @@ const viewSettings = document.getElementById('view-settings');
 const demoBadge = document.getElementById('demo-badge');
 const timerBar = document.getElementById('rest-timer-bar');
 const timerDisplay = document.getElementById('timer-display');
+const timerRingProgress = document.getElementById('timer-ring-progress');
+const timerChargeRect = document.getElementById('timer-charge-rect');
+const timerBarbellFill = document.getElementById('timer-barbell-fill');
+const timerRecoveryPct = document.getElementById('timer-recovery-pct');
+const timerStatusHint = document.getElementById('timer-status-hint');
+const timerLinearFill = document.getElementById('timer-linear-fill');
 const presOverlay = document.getElementById('pres-overlay');
 const presTabsEl = document.getElementById('pres-tabs');
 const presStage = document.getElementById('pres-stage');
@@ -276,16 +285,69 @@ function formatSeconds(sec) {
   return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
 }
 
+function renderTimerVisual(remainMs) {
+  const totalMs = Math.max(1000, timerTotalSeconds * 1000);
+  const clampedRemain = Math.max(0, Math.min(totalMs, remainMs));
+  const remainRatio = clampedRemain / totalMs; // 1 -> 0
+  const recoveredRatio = 1 - remainRatio; // 0 -> 1
+  const remainSec = Math.ceil(clampedRemain / 1000);
+
+  timerDisplay.textContent = formatSeconds(remainSec);
+
+  // 色と状態（残り多め: シアン / 残り60秒以下: アンバー / 完了: エメラルド）
+  let accentColor = '#38bdf8';
+  let statusText = '回復中';
+  timerBar.classList.remove('almost', 'finished');
+
+  if (remainSec <= 0) {
+    accentColor = '#34d399';
+    statusText = 'GO! 次のセットへ';
+    timerBar.classList.add('finished');
+  } else if (remainSec <= 60) {
+    accentColor = '#fbbf24';
+    statusText = 'もうすぐ準備';
+    timerBar.classList.add('almost');
+  }
+
+  // 外周リング（残り時間ぶん残る）
+  if (timerRingProgress) {
+    const offset = RING_CIRCUMFERENCE * (1 - remainRatio);
+    timerRingProgress.style.strokeDashoffset = String(offset.toFixed(2));
+    timerRingProgress.style.stroke = accentColor;
+  }
+
+  // 中央バーベルの回復チャージ（下から上へ溜まる: y=82 -> y=38, 高さ44）
+  if (timerChargeRect && timerBarbellFill) {
+    const fillH = 44 * recoveredRatio;
+    const fillY = 82 - fillH;
+    timerChargeRect.setAttribute('y', fillY.toFixed(1));
+    timerChargeRect.setAttribute('height', fillH.toFixed(1));
+    timerBarbellFill.setAttribute('fill', accentColor);
+  }
+
+  if (timerRecoveryPct) {
+    timerRecoveryPct.textContent = `回復 ${Math.round(recoveredRatio * 100)}%`;
+  }
+  if (timerStatusHint) {
+    timerStatusHint.textContent = statusText;
+    timerStatusHint.style.color = accentColor;
+  }
+  if (timerLinearFill) {
+    timerLinearFill.style.width = `${(remainRatio * 100).toFixed(1)}%`;
+    timerLinearFill.style.background = accentColor;
+  }
+}
+
 function updateTimerTick() {
   const remainMs = timerEndAt - Date.now();
   timerRemaining = Math.max(0, Math.ceil(remainMs / 1000));
-  timerDisplay.textContent = formatSeconds(timerRemaining);
+  renderTimerVisual(remainMs);
 
   if (remainMs <= 0) {
     clearInterval(timerInterval);
     timerInterval = null;
     timerRemaining = 0;
-    timerDisplay.textContent = '00:00';
+    renderTimerVisual(0);
     playTimerFinishBeep();
     if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 350]);
     showToast('インターバル終了（4分）！次のセットへ');
@@ -295,10 +357,11 @@ function updateTimerTick() {
 function startRestTimer(seconds = 240) {
   unlockAudio();
   clearInterval(timerInterval);
+  timerTotalSeconds = seconds;
   timerEndAt = Date.now() + seconds * 1000;
   timerRemaining = seconds;
   timerBar.classList.remove('hidden');
-  timerDisplay.textContent = formatSeconds(timerRemaining);
+  renderTimerVisual(seconds * 1000);
   timerInterval = setInterval(updateTimerTick, 500);
 }
 
@@ -325,6 +388,8 @@ document.querySelectorAll('[data-timer-delta]').forEach((btn) => {
     const delta = Number(btn.dataset.timerDelta);
     if (!timerEndAt) return;
     timerEndAt = Math.max(Date.now(), timerEndAt + delta * 1000);
+    const newRemainSec = Math.ceil((timerEndAt - Date.now()) / 1000);
+    if (newRemainSec > timerTotalSeconds) timerTotalSeconds = newRemainSec;
     updateTimerTick();
   });
 });

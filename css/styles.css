@@ -142,55 +142,139 @@ html, body {
   background: var(--accent);
 }
 
-/* Rest Timer */
+/* Rest Timer (Large Visual + Illustration) */
 .rest-timer-bar {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 16px;
-  background: linear-gradient(90deg, rgba(56, 189, 248, 0.18), rgba(129, 140, 248, 0.18));
-  border-bottom: 1px solid rgba(56, 189, 248, 0.3);
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 16px 14px;
+  background: linear-gradient(135deg, rgba(20, 30, 48, 0.98), rgba(16, 22, 36, 0.98));
+  border-bottom: 1px solid rgba(56, 189, 248, 0.35);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
   animation: slideDown 0.2s ease;
 }
 
-.timer-left {
+.rest-timer-bar.almost {
+  border-bottom-color: rgba(251, 191, 36, 0.55);
+}
+
+.rest-timer-bar.finished {
+  border-bottom-color: rgba(52, 211, 153, 0.7);
+}
+
+.timer-visual-row {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
+  align-items: center;
+  gap: 14px;
+}
+
+.timer-ring-box {
+  position: relative;
+  width: 108px;
+  height: 108px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.timer-svg {
+  width: 108px;
+  height: 108px;
+  display: block;
+}
+
+#timer-ring-progress {
+  transition: stroke-dashoffset 0.45s linear, stroke 0.3s ease;
+}
+
+.timer-recovery-pct {
+  position: absolute;
+  bottom: 13px;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-right-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.timer-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .timer-label {
   font-size: 11px;
   font-weight: 800;
   color: var(--accent);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
+}
+
+.timer-status-hint {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-muted);
 }
 
 .timer-value {
-  font-size: 22px;
-  font-weight: 800;
+  font-size: 60px;
+  line-height: 0.95;
+  font-weight: 900;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
+  color: #f8fafc;
+}
+
+.timer-linear-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+.timer-linear-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transition: width 0.45s linear, background 0.3s ease;
 }
 
 .timer-actions {
-  display: flex;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.3fr;
+  gap: 8px;
 }
 
 .timer-chip {
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  background: rgba(20, 24, 34, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
   color: var(--text);
-  font-size: 12px;
-  font-weight: 700;
-  padding: 6px 10px;
-  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 10px 8px;
+  border-radius: 12px;
   cursor: pointer;
 }
 
+.timer-chip:active {
+  transform: scale(0.96);
+}
+
 .timer-chip.danger {
-  border-color: rgba(248, 113, 113, 0.4);
-  color: var(--danger);
+  border-color: rgba(248, 113, 113, 0.45);
+  background: rgba(248, 113, 113, 0.12);
+  color: #fca5a5;
 }
 
 /* Main */
