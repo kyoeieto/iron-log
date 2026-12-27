@@ -255,24 +255,25 @@ function buildSetTowersHtml(sets, ex) {
   `;
 }
 
-/** カレンダーセル用：1日のセット数・回数をミニ縦タワーで表示 */
+/** カレンダーセル用：1セット＝1列、1回＝1ブロックで縦積み表示 */
 function buildMiniTowersHtml(dayLogs, exercises) {
   if (!dayLogs || dayLogs.length === 0) return '<div class="cal-mini-towers"></div>';
-  const maxRep = Math.max(6, ...dayLogs.map((l) => l.reps));
-  const best1RM = Math.max(...dayLogs.map((l) => calc1RM(l.weight, l.reps)));
-  // セル幅に収まるよう最大8本まで表示
-  const shown = dayLogs.slice(0, 8);
+  const shown = dayLogs.slice(0, 6);
+  const maxBlocks = 8;
 
-  const bars = shown
+  const stacks = shown
     .map((l) => {
       const ex = exercises.find((e) => e.id === l.exerciseId);
       const col = ex?.color || '#38bdf8';
-      const hPct = Math.max(22, Math.round((l.reps / maxRep) * 100));
-      return `<span class="cal-mini-bar" style="height:${hPct}%; background:${col};"></span>`;
+      const count = Math.max(1, Math.min(l.reps, maxBlocks));
+      const blocks = Array.from({ length: count }, () =>
+        `<span class="cal-mini-block" style="background:${col};"></span>`
+      ).join('');
+      return `<div class="cal-mini-stack" title="${l.weight}kg×${l.reps}回">${blocks}</div>`;
     })
     .join('');
 
-  return `<div class="cal-mini-towers">${bars}</div>`;
+  return `<div class="cal-mini-towers">${stacks}</div>`;
 }
 
 /* ===========================
@@ -875,6 +876,7 @@ function buildMonthGridHtml(year, month, filteredEx, todayStr) {
 
     const rmLabel = info && info.best1RM > 0 ? `${Math.round(info.best1RM)}k` : '';
     const miniTowers = info ? buildMiniTowersHtml(info.logs, state.exercises) : '<div class="cal-mini-towers"></div>';
+    const repsInline = info && filteredEx ? info.logs.map((l) => l.reps).join('-') : '';
 
     cellsHtml.push(`
       <button class="cal-cell ${volClass} ${isToday ? 'today' : ''} ${isSelected ? 'selected' : ''}" style="${cellStyle}" data-cal-date="${dateStr}">
@@ -882,6 +884,7 @@ function buildMonthGridHtml(year, month, filteredEx, todayStr) {
         ${
           filteredEx
             ? `${miniTowers}
+               <span class="cal-reps-inline">${repsInline}</span>
                <span class="cal-1rm-text">${rmLabel}</span>`
             : `<div class="cal-tags">${tagsHtml}</div>
                ${miniTowers}
